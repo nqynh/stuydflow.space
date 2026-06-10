@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudySpace — Đặt không gian học tập</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F8FAFC;--surface:#FFFFFF;--primary:#2563EB;--primary-h:#1D4ED8;
+    --secondary:#0EA5E9;--accent:#8B5CF6;--text:#0F172A;--muted:#64748B;
+    --success:#10B981;--warning:#F59E0B;--danger:#EF4444;--border:#E2E8F0;
+    --shadow:0 4px 24px rgba(0,0,0,.08);--shadow-lg:0 12px 40px rgba(0,0,0,.14);
+    --radius:16px;--radius-sm:10px;--radius-xs:8px;
+  }
+  [data-theme="dark"]{
+    --bg:#0B1220;--surface:#111827;--primary:#3B82F6;--primary-h:#2563EB;
+    --text:#E5E7EB;--muted:#9CA3AF;--border:#1F2937;--shadow:0 4px 24px rgba(0,0,0,.4);
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+  a{color:inherit;text-decoration:none}
+  button{cursor:pointer;font-family:inherit}
+  img{max-width:100%;display:block}
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+  /* NAVBAR */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:all .3s}
+  nav.solid{background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+  .nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .logo{font-size:20px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
+  .logo svg{width:28px;height:28px}
+  .nav-links{display:flex;align-items:center;gap:4px}
+  .nav-links a{padding:8px 14px;border-radius:var(--radius-xs);font-size:14px;font-weight:500;color:var(--muted);transition:all .2s}
+  .nav-links a:hover{color:var(--text);background:var(--bg)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--radius-xs);font-size:14px;font-weight:600;border:none;transition:all .2s;cursor:pointer}
+  .btn-ghost{background:transparent;color:var(--muted)}
+  .btn-ghost:hover{background:var(--bg);color:var(--text)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-h);transform:scale(1.02)}
+  .btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+  .btn-outline:hover{background:var(--primary);color:#fff}
+  .theme-toggle{width:38px;height:38px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);transition:all .2s}
+  .theme-toggle:hover{border-color:var(--primary);color:var(--primary)}
+
+  /* MOBILE NAV */
+  .hamburger{display:none;width:38px;height:38px;border-radius:var(--radius-xs);background:var(--bg);border:1px solid var(--border);align-items:center;justify-content:center;flex-direction:column;gap:5px}
+  .hamburger span{width:18px;height:2px;background:var(--text);border-radius:1px;transition:all .3s}
+  .mobile-menu{display:none;position:fixed;top:68px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;z-index:99;flex-direction:column;gap:4px}
+  .mobile-menu.open{display:flex}
+  .mobile-menu a{padding:12px 16px;border-radius:var(--radius-xs);font-size:15px;font-weight:500;color:var(--muted)}
+  .mobile-menu a:hover{background:var(--bg);color:var(--text)}
+
+  /* PAGES */
+  .page{display:none;padding-top:68px}
+  .page.active{display:block}
+
+  /* HERO */
+  .hero{position:relative;min-height:calc(100vh - 68px);display:flex;align-items:center;overflow:hidden;background:linear-gradient(135deg,#EEF2FF 0%,#F0F9FF 50%,#FAF5FF 100%)}
+  [data-theme="dark"] .hero{background:linear-gradient(135deg,#0B1220 0%,#0F172A 50%,#1a0533 100%)}
+  .hero-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .hero-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.4}
+  .hero-orb-1{width:500px;height:500px;background:#2563EB;top:-100px;right:-100px}
+  .hero-orb-2{width:300px;height:300px;background:#8B5CF6;bottom:50px;left:100px}
+  .hero-content{position:relative;max-width:1200px;margin:0 auto;padding:80px 24px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+  .hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(37,99,235,.1);color:var(--primary);border:1px solid rgba(37,99,235,.2);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:20px}
+  .hero h1{font-size:clamp(36px,5vw,58px);font-weight:700;line-height:1.1;margin-bottom:20px}
+  .hero h1 span{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero p{font-size:17px;color:var(--muted);line-height:1.7;margin-bottom:36px;max-width:480px}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:32px;margin-top:40px;padding-top:32px;border-top:1px solid var(--border)}
+  .hero-stat strong{font-size:28px;font-weight:700;color:var(--primary)}
+  .hero-stat span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .hero-visual{position:relative}
+  .hero-card{background:var(--surface);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-lg);border:1px solid var(--border);animation:float 4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .hero-card-img{width:100%;height:200px;border-radius:var(--radius-sm);object-fit:cover;background:linear-gradient(135deg,#DBEAFE,#EDE9FE);display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:16px}
+  .hero-badge{position:absolute;top:-20px;right:-20px;background:var(--success);color:#fff;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(16,185,129,.3)}
+  .hero-badge-2{position:absolute;bottom:40px;left:-30px;background:var(--surface);border:1px solid var(--border);padding:12px 16px;border-radius:var(--radius-sm);box-shadow:var(--shadow);font-size:13px;white-space:nowrap}
+
+  /* SEARCH BAR */
+  .search-section{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:20px;margin-top:32px;border:1px solid var(--border)}
+  .search-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+  .search-field{display:flex;flex-direction:column;gap:6px}
+  .search-field label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .search-field input,.search-field select{padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-size:14px;font-family:inherit;background:var(--bg);color:var(--text);transition:all .2s;outline:none}
+  .search-field input:focus,.search-field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+  /* SECTION */
+  .section{max-width:1200px;margin:0 auto;padding:80px 24px}
+  .section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;gap:16px}
+  .section-title{font-size:clamp(24px,3vw,34px);font-weight:700}
+  .section-sub{color:var(--muted);font-size:15px;margin-top:8px}
+
+  /* CARDS GRID */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+  .space-card{background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);transition:all .3s;cursor:pointer}
+  .space-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:transparent}
+  .card-img{width:100%;height:200px;object-fit:cover;background:linear-gradient(135deg,#DBEAFE,#EDE9FE);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative}
+  .card-badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;backdrop-filter:blur(8px)}
+  .card-fav{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:16px;border:none;transition:all .2s}
+  .card-fav:hover{transform:scale(1.15)}
+  .card-body{padding:16px}
+  .card-name{font-size:16px;font-weight:700;margin-bottom:4px}
+  .card-addr{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:4px}
+  .card-rating{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .stars{color:#F59E0B;font-size:13px}
+  .rating-num{font-size:13px;font-weight:600}
+  .review-count{font-size:12px;color:var(--muted)}
+  .card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+  .tag.wifi{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+  .tag.quiet{background:#F0FDF4;color:#166534;border-color:#BBF7D0}
+  .tag.ac{background:#FDF4FF;color:#7E22CE;border-color:#E9D5FF}
+  .tag.cafe{background:#FFF7ED;color:#9A3412;border-color:#FED7AA}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)}
+  .card-price{font-size:18px;font-weight:700;color:var(--primary)}
+  .card-price span{font-size:12px;color:var(--muted);font-weight:400}
+
+  /* AMENITIES SECTION */
+  .amenities-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+  .amenity-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;transition:all .2s}
+  .amenity-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+  .amenity-icon{font-size:32px;margin-bottom:10px}
+  .amenity-name{font-size:14px;font-weight:600;margin-bottom:4px}
+  .amenity-desc{font-size:12px;color:var(--muted)}
+
+  /* TESTIMONIALS */
+  .testimonials-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+  .testimonial-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:all .2s}
+  .testimonial-card:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+  .testimonial-text{font-size:15px;line-height:1.7;color:var(--muted);margin-bottom:20px;font-style:italic}
+  .testimonial-author{display:flex;align-items:center;gap:12px}
+  .author-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0}
+  .author-name{font-weight:600;font-size:14px}
+  .author-role{font-size:12px;color:var(--muted)}
+
+  /* SEARCH PAGE */
+  .search-page-layout{display:grid;grid-template-columns:280px 1fr;gap:32px;align-items:start}
+  .filter-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:sticky;top:88px}
+  .filter-title{font-size:16px;font-weight:700;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .filter-group{margin-bottom:24px}
+  .filter-group-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+  .filter-options{display:flex;flex-direction:column;gap:8px}
+  .filter-option{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
+  .filter-option input[type="checkbox"]{width:16px;height:16px;accent-color:var(--primary);cursor:pointer}
+  .price-range{width:100%;margin:8px 0;accent-color:var(--primary)}
+  .price-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .sort-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .sort-label{font-size:14px;color:var(--muted)}
+  .sort-select{padding:8px 14px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);outline:none}
+
+  /* DETAIL PAGE */
+  .detail-layout{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:start;max-width:1200px;margin:0 auto;padding:40px 24px}
+  .gallery{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:240px 180px;gap:8px;border-radius:var(--radius);overflow:hidden;margin-bottom:32px}
+  .gallery-main{grid-column:1;grid-row:1/3;background:linear-gradient(135deg,#DBEAFE,#EDE9FE);display:flex;align-items:center;justify-content:center;font-size:72px;cursor:pointer;transition:.2s}
+  .gallery-thumb{background:linear-gradient(135deg,#F0FDF4,#FDF4FF);display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;transition:.2s}
+  .gallery-main:hover,.gallery-thumb:hover{opacity:.9}
+  .detail-section{margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid var(--border)}
+  .detail-section:last-child{border-bottom:none}
+  .detail-h2{font-size:20px;font-weight:700;margin-bottom:16px}
+  .detail-amenities{display:flex;flex-wrap:wrap;gap:10px}
+  .detail-amenity{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs);font-size:13px;font-weight:500}
+  .detail-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .detail-info-item{background:var(--bg);border-radius:var(--radius-xs);padding:14px;border:1px solid var(--border)}
+  .detail-info-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;font-weight:600}
+  .detail-info-val{font-size:14px;font-weight:600}
+  .time-slots{display:flex;flex-wrap:wrap;gap:8px}
+  .time-slot{padding:8px 16px;border-radius:var(--radius-xs);font-size:13px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:all .2s}
+  .time-slot:hover:not(.booked){border-color:var(--primary);color:var(--primary);background:rgba(37,99,235,.05)}
+  .time-slot.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .time-slot.booked{background:var(--bg);color:var(--muted);cursor:not-allowed;text-decoration:line-through}
+
+  /* BOOKING SIDEBAR */
+  .booking-sidebar{position:sticky;top:88px}
+  .booking-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-lg)}
+  .booking-price{font-size:28px;font-weight:700;color:var(--primary);margin-bottom:4px}
+  .booking-price span{font-size:14px;color:var(--muted);font-weight:400}
+  .booking-rating{display:flex;align-items:center;gap:6px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .booking-field{margin-bottom:16px}
+  .booking-field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .booking-field input,.booking-field select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-size:14px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;transition:.2s}
+  .booking-field input:focus,.booking-field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .booking-summary{background:var(--bg);border-radius:var(--radius-xs);padding:16px;margin:20px 0}
+  .booking-summary-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;color:var(--muted)}
+  .booking-summary-total{display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding-top:12px;border-top:1px solid var(--border);margin-top:4px}
+
+  /* AUTH PAGE */
+  .auth-wrapper{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:40px 24px}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:100%;max-width:440px;box-shadow:var(--shadow-lg)}
+  .auth-title{font-size:26px;font-weight:700;margin-bottom:6px}
+  .auth-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+  .form-group{margin-bottom:18px}
+  .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+  .form-group input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-size:14px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;transition:.2s}
+  .form-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .form-error{font-size:12px;color:var(--danger);margin-top:5px;display:none}
+  .form-group.error input{border-color:var(--danger)}
+  .form-group.error .form-error{display:block}
+  .auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:13px}
+  .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+  .btn-google{width:100%;padding:11px;border:1.5px solid var(--border);border-radius:var(--radius-xs);background:var(--surface);font-family:inherit;font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:.2s}
+  .btn-google:hover{border-color:var(--muted);background:var(--bg)}
+  .auth-switch{text-align:center;font-size:13px;color:var(--muted);margin-top:20px}
+  .auth-switch a{color:var(--primary);font-weight:600;cursor:pointer}
+
+  /* DASHBOARD */
+  .dashboard-layout{display:grid;grid-template-columns:240px 1fr;gap:32px;max-width:1200px;margin:0 auto;padding:32px 24px;align-items:start}
+  .sidebar-nav{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:sticky;top:88px}
+  .sidebar-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;margin:0 auto 8px}
+  .sidebar-name{text-align:center;font-weight:700;font-size:15px;margin-bottom:2px}
+  .sidebar-email{text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+  .sidebar-menu{display:flex;flex-direction:column;gap:4px}
+  .sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-xs);font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:.2s;border:none;background:transparent;width:100%;text-align:left}
+  .sidebar-link:hover{background:var(--bg);color:var(--text)}
+  .sidebar-link.active{background:rgba(37,99,235,.1);color:var(--primary)}
+  .sidebar-link svg{width:18px;height:18px;flex-shrink:0}
+  .dash-content{display:flex;flex-direction:column;gap:24px}
+  .dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px}
+  .stat-icon{width:40px;height:40px;border-radius:var(--radius-xs);background:rgba(37,99,235,.1);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .stat-val{font-size:24px;font-weight:700;margin-bottom:2px}
+  .stat-lbl{font-size:12px;color:var(--muted)}
+  .dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:24px}
+  .dash-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .dash-card-title{font-size:16px;font-weight:700}
+  .booking-item{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}
+  .booking-item:last-child{border-bottom:none}
+  .booking-item-icon{width:48px;height:48px;border-radius:var(--radius-xs);background:linear-gradient(135deg,#DBEAFE,#EDE9FE);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .booking-item-info{flex:1}
+  .booking-item-name{font-weight:600;font-size:14px;margin-bottom:2px}
+  .booking-item-meta{font-size:12px;color:var(--muted)}
+  .booking-status{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .status-upcoming{background:#EFF6FF;color:#1D4ED8}
+  .status-completed{background:#F0FDF4;color:#166534}
+  .status-cancelled{background:#FEF2F2;color:#991B1B}
+
+  /* BOOKING FLOW */
+  .booking-flow{max-width:700px;margin:0 auto;padding:40px 24px}
+  .flow-steps{display:flex;align-items:center;gap:8px;margin-bottom:40px}
+  .flow-step{display:flex;align-items:center;gap:8px}
+  .step-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted);flex-shrink:0;transition:.3s}
+  .step-circle.active{border-color:var(--primary);background:var(--primary);color:#fff}
+  .step-circle.done{border-color:var(--success);background:var(--success);color:#fff}
+  .step-label{font-size:13px;font-weight:500;color:var(--muted)}
+  .step-label.active{color:var(--primary);font-weight:700}
+  .step-line{flex:1;height:2px;background:var(--border);transition:.3s}
+  .step-line.done{background:var(--success)}
+  .flow-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow)}
+  .flow-content{display:none}
+  .flow-content.active{display:block}
+  .date-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
+  .date-cell{padding:10px 4px;text-align:center;border-radius:var(--radius-xs);font-size:13px;font-weight:500;cursor:pointer;transition:.2s;border:1.5px solid transparent}
+  .date-cell:hover:not(.disabled){background:var(--bg);border-color:var(--primary);color:var(--primary)}
+  .date-cell.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .date-cell.disabled{color:var(--muted);cursor:default}
+  .date-cell.day-label{cursor:default;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+  .success-icon{width:80px;height:80px;border-radius:50%;background:rgba(16,185,129,.1);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px}
+  .booking-code{background:var(--bg);border:2px dashed var(--border);border-radius:var(--radius-xs);padding:16px;text-align:center;font-family:monospace;font-size:22px;font-weight:700;letter-spacing:3px;color:var(--primary);margin:20px 0}
+
+  /* TOAST */
+  .toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:10px}
+  .toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;font-size:14px;min-width:280px;animation:slideIn .3s ease}
+  @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+  .toast-success{border-left:4px solid var(--success)}
+  .toast-error{border-left:4px solid var(--danger)}
+  .toast-icon{font-size:20px}
+
+  /* SKELETON */
+  .skeleton{background:linear-gradient(90deg,var(--border) 25%,var(--bg) 50%,var(--border) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius-xs)}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* MAP PLACEHOLDER */
+  .map-placeholder{background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border-radius:var(--radius-sm);height:200px;display:flex;align-items:center;justify-content:center;font-size:40px;border:1px solid var(--border);color:var(--muted);flex-direction:column;gap:8px}
+  .map-placeholder span{font-size:14px}
+
+  /* HOST DASHBOARD */
+  .revenue-chart{height:160px;background:var(--bg);border-radius:var(--radius-xs);border:1px solid var(--border);display:flex;align-items:flex-end;padding:16px;gap:8px;margin-top:16px}
+  .chart-bar{flex:1;background:linear-gradient(to top,var(--primary),var(--secondary));border-radius:4px 4px 0 0;transition:.3s;cursor:pointer;min-height:8px}
+  .chart-bar:hover{opacity:.8}
+
+  /* FOOTER */
+  footer{background:var(--surface);border-top:1px solid var(--border);padding:48px 24px 24px;margin-top:80px}
+  .footer-inner{max-width:1200px;margin:0 auto}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:40px}
+  .footer-brand p{font-size:14px;color:var(--muted);line-height:1.7;margin-top:12px;max-width:260px}
+  .footer-col-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:16px}
+  .footer-links{display:flex;flex-direction:column;gap:10px}
+  .footer-links a{font-size:14px;color:var(--muted);transition:.2s;cursor:pointer}
+  .footer-links a:hover{color:var(--text)}
+  .footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .hero-content{grid-template-columns:1fr;gap:40px}
+    .hero-visual{display:none}
+    .search-row{grid-template-columns:1fr 1fr;gap:10px}
+    .search-page-layout{grid-template-columns:1fr}
+    .filter-panel{position:static}
+    .detail-layout{grid-template-columns:1fr}
+    .booking-sidebar{position:static}
+    .dashboard-layout{grid-template-columns:1fr}
+    .sidebar-nav{position:static}
+    .dash-stats{grid-template-columns:1fr 1fr}
+    .footer-grid{grid-template-columns:1fr 1fr}
+    .gallery{grid-template-rows:200px 140px}
+  }
+  @media(max-width:600px){
+    .nav-links{display:none}
+    .hamburger{display:flex}
+    .search-row{grid-template-columns:1fr}
+    .hero h1{font-size:32px}
+    .cards-grid{grid-template-columns:1fr}
+    .dash-stats{grid-template-columns:1fr}
+    .footer-grid{grid-template-columns:1fr}
+    .detail-info-grid{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr;grid-template-rows:200px 120px 120px}
+    .gallery-main{grid-column:1;grid-row:1}
+    .flow-steps{gap:4px}
+    .step-label{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="logo" onclick="showPage('home')" style="cursor:pointer">
+      <svg viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="8" fill="#2563EB"/>
+        <path d="M6 20V10l8-4 8 4v10l-8 4-8-4z" stroke="#fff" stroke-width="1.8" fill="none"/>
+        <path d="M14 6v18M6 10l8 4 8-4" stroke="#fff" stroke-width="1.4"/>
+      </svg>
+      StudySpace
+    </div>
+    <div class="nav-links">
+      <a onclick="showPage('search')">Tìm kiếm</a>
+      <a onclick="showPage('home')">Ưu thích</a>
+      <a onclick="showPage('host')">Trở thành Host</a>
+      <a>Hỗ trợ</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Đổi giao diện">🌙</button>
+      <button class="btn btn-ghost" onclick="showPage('auth')">Đăng nhập</button>
+      <button class="btn btn-primary" onclick="showPage('auth')">Đăng ký</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a onclick="showPage('search');toggleMenu()">🔍 Tìm kiếm không gian</a>
+  <a onclick="toggleMenu()">❤️ Ưu thích</a>
+  <a onclick="showPage('host');toggleMenu()">🏠 Trở thành Host</a>
+  <a onclick="toggleMenu()">💬 Hỗ trợ</a>
+  <a onclick="showPage('auth');toggleMenu()" style="color:var(--primary);font-weight:700">👤 Đăng nhập / Đăng ký</a>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ========== PAGE: HOME ========== -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+    </div>
+    <div class="hero-content">
+      <div>
+        <div class="hero-tag">✨ Hơn 500+ không gian trên toàn quốc</div>
+        <h1>Tìm <span>không gian học tập</span> lý tưởng của bạn</h1>
+        <p>Đặt chỗ study room, thư viện tư nhân, coworking space và phòng họp nhỏ chỉ trong vài giây. Tập trung làm việc, để chúng tôi lo phần còn lại.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showPage('search')" style="padding:14px 28px;font-size:15px">
+            Tìm không gian ngay
+          </button>
+          <button class="btn btn-outline" onclick="showPage('host')" style="padding:14px 28px;font-size:15px">
+            Đăng ký làm Host
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>500+</strong><span>Không gian</span></div>
+          <div class="hero-stat"><strong>12K+</strong><span>Người dùng</span></div>
+          <div class="hero-stat"><strong>4.9★</strong><span>Đánh giá</span></div>
+        </div>
+        <!-- Quick search -->
+        <div class="search-section" style="margin-top:32px">
+          <div class="search-row">
+            <div class="search-field">
+              <label>📍 Địa điểm</label>
+              <input type="text" placeholder="Hà Nội, TP.HCM, Đà Nẵng..." />
+            </div>
+            <div class="search-field">
+              <label>📅 Ngày</label>
+              <input type="date" />
+            </div>
+            <div class="search-field">
+              <label>👥 Số người</label>
+              <select>
+                <option>1 người</option>
+                <option>2 người</option>
+                <option>3-5 người</option>
+                <option>6-10 người</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="showPage('search')" style="height:42px;white-space:nowrap">
+              Tìm kiếm
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card" style="position:relative">
+          <div class="hero-badge">✅ Vừa đặt xong!</div>
+          <div class="hero-badge-2">🔒 Đặt cọc an toàn</div>
+          <div class="hero-card-img">📚</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:700;font-size:16px">The Silent Room</div>
+              <div style="color:var(--muted);font-size:13px">Ba Đình, Hà Nội</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700;color:var(--primary);font-size:18px">35K/h</div>
+              <div style="color:var(--warning);font-size:13px">⭐ 4.9</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <span class="tag wifi">Wi-Fi</span>
+            <span class="tag quiet">Yên tĩnh</span>
+            <span class="tag ac">Máy lạnh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED SPACES -->
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Không gian nổi bật</div>
+        <div class="section-sub">Được đánh giá cao và đặt nhiều nhất trong tuần</div>
+      </div>
+      <button class="btn btn-outline" onclick="showPage('search')">Xem tất cả →</button>
+    </div>
+    <div class="cards-grid" id="featured-cards"></div>
+  </div>
+
+  <!-- AMENITIES -->
+  <div style="background:linear-gradient(135deg,#EEF2FF,#F0F9FF);padding:80px 24px">
+    <div style="max-width:1200px;margin:0 auto">
+      <div class="section-header" style="margin-bottom:40px">
+        <div>
+          <div class="section-title">Tiện ích đầy đủ</div>
+          <div class="section-sub">Mọi thứ bạn cần để làm việc hiệu quả</div>
+        </div>
+      </div>
+      <div class="amenities-grid">
+        <div class="amenity-card"><div class="amenity-icon">📶</div><div class="amenity-name">Wi-Fi siêu nhanh</div><div class="amenity-desc">Tốc độ 100Mbps+</div></div>
+        <div class="amenity-card"><div class="amenity-icon">🔇</div><div class="amenity-name">Yên tĩnh tuyệt đối</div><div class="amenity-desc">Không gian riêng tư</div></div>
+        <div class="amenity-card"><div class="amenity-icon">❄️</div><div class="amenity-name">Máy lạnh</div><div class="amenity-desc">Nhiệt độ dễ chịu</div></div>
+        <div class="amenity-card"><div class="amenity-icon">🔌</div><div class="amenity-name">Nhiều ổ cắm</div><div class="amenity-desc">Tại mỗi chỗ ngồi</div></div>
+        <div class="amenity-card"><div class="amenity-icon">☕</div><div class="amenity-name">Đồ uống miễn phí</div><div class="amenity-desc">Trà, cà phê, nước</div></div>
+        <div class="amenity-card"><div class="amenity-icon">🖨️</div><div class="amenity-name">Máy in & scan</div><div class="amenity-desc">Tiện lợi mọi lúc</div></div>
+        <div class="amenity-card"><div class="amenity-icon">🛋️</div><div class="amenity-name">Ghế ergonomic</div><div class="amenity-desc">Thoải mái cả ngày</div></div>
+        <div class="amenity-card"><div class="amenity-icon">🅿️</div><div class="amenity-name">Bãi đỗ xe</div><div class="amenity-desc">Xe máy & ô tô</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Người dùng nói gì?</div>
+        <div class="section-sub">Hàng nghìn người đã tin tưởng StudySpace</div>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <p class="testimonial-text">"Tuyệt vời! Mình đã đặt được phòng học yên tĩnh cực kỳ tiện lợi. Giao diện dễ dùng, thanh toán nhanh chóng. Sẽ tiếp tục ủng hộ!"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">NT</div>
+          <div><div class="author-name">Nguyễn Thảo</div><div class="author-role">Sinh viên ĐH Kinh tế</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <p class="testimonial-text">"Là freelancer, mình cần không gian tập trung để làm việc. StudySpace giúp mình tìm được nơi lý tưởng với chi phí hợp lý."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,var(--accent),var(--secondary))">MH</div>
+          <div><div class="author-name">Minh Hùng</div><div class="author-role">UI/UX Designer</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <p class="testimonial-text">"Hủy, đổi lịch rất linh hoạt. Đặt chỗ 2 phút là xong. Hơn cả mong đợi! Nhân viên support phản hồi trong vòng 15 phút."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,var(--success),var(--secondary))">LA</div>
+          <div><div class="author-name">Linh Anh</div><div class="author-role">Học viên IELTS</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA SECTION -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--accent));padding:80px 24px;text-align:center;color:#fff">
+    <div style="max-width:600px;margin:0 auto">
+      <div style="font-size:clamp(28px,4vw,40px);font-weight:700;margin-bottom:16px">Sẵn sàng học tập hiệu quả hơn?</div>
+      <p style="font-size:16px;opacity:.85;margin-bottom:32px;line-height:1.7">Tham gia cùng 12,000+ người dùng đã tìm được không gian học tập lý tưởng trên StudySpace</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" style="background:#fff;color:var(--primary);padding:14px 32px;font-size:15px" onclick="showPage('auth')">Đăng ký miễn phí</button>
+        <button class="btn" style="background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.4);padding:14px 32px;font-size:15px" onclick="showPage('search')">Xem không gian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            <svg viewBox="0 0 28 28" fill="none" style="width:24px;height:24px"><rect width="28" height="28" rx="8" fill="#2563EB"/><path d="M6 20V10l8-4 8 4v10l-8 4-8-4z" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M14 6v18M6 10l8 4 8-4" stroke="#fff" stroke-width="1.4"/></svg>
+            StudySpace
+          </div>
+          <p>Nền tảng đặt không gian học tập hàng đầu Việt Nam. Kết nối người học với những không gian lý tưởng.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Khám phá</div>
+          <div class="footer-links">
+            <a onclick="showPage('search')">Tìm không gian</a>
+            <a>Hà Nội</a>
+            <a>TP.HCM</a>
+            <a>Đà Nẵng</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Cho Host</div>
+          <div class="footer-links">
+            <a onclick="showPage('host')">Đăng ký làm Host</a>
+            <a>Quản lý phòng</a>
+            <a>Chính sách</a>
+            <a>Cộng đồng Host</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Hỗ trợ</div>
+          <div class="footer-links">
+            <a>Trung tâm hỗ trợ</a>
+            <a>Liên hệ</a>
+            <a>Điều khoản</a>
+            <a>Bảo mật</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 StudySpace. All rights reserved.</span>
+        <span>🇻🇳 Việt Nam</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ========== PAGE: SEARCH ========== -->
+<div class="page" id="page-search">
+  <div class="section" style="padding-top:32px">
+    <!-- Search bar -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:24px">
+      <div class="search-row">
+        <div class="search-field"><label>📍 Địa điểm</label><input type="text" value="Hà Nội" /></div>
+        <div class="search-field"><label>📅 Ngày</label><input type="date" /></div>
+        <div class="search-field"><label>👥 Số người</label><select><option>1 người</option><option>2 người</option><option>3-5 người</option></select></div>
+        <button class="btn btn-primary" style="height:42px">Tìm kiếm</button>
+      </div>
+    </div>
+    <div class="search-page-layout">
+      <!-- FILTER -->
+      <div class="filter-panel">
+        <div class="filter-title">Bộ lọc</div>
+        <div class="filter-group">
+          <div class="filter-group-title">Loại không gian</div>
+          <div class="filter-options">
+            <label class="filter-option"><input type="checkbox" checked /> Study Room</label>
+            <label class="filter-option"><input type="checkbox" /> Thư viện</label>
+            <label class="filter-option"><input type="checkbox" /> Coworking</label>
+            <label class="filter-option"><input type="checkbox" /> Phòng họp</label>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-title">Tiện nghi</div>
+          <div class="filter-options">
+            <label class="filter-option"><input type="checkbox" checked /> 📶 Wi-Fi nhanh</label>
+            <label class="filter-option"><input type="checkbox" /> ❄️ Máy lạnh</label>
+            <label class="filter-option"><input type="checkbox" /> ☕ Đồ uống</label>
+            <label class="filter-option"><input type="checkbox" /> 🖨️ Máy in</label>
+            <label class="filter-option"><input type="checkbox" /> 🅿️ Bãi đỗ xe</label>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-title">Giá mỗi giờ</div>
+          <input type="range" class="price-range" min="0" max="200" value="100" id="price-range" oninput="document.getElementById('price-val').textContent=this.value+'K'" />
+          <div class="price-labels"><span>0K</span><span id="price-val">100K</span></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-title">Mức độ yên tĩnh</div>
+          <div class="filter-options">
+            <label class="filter-option"><input type="checkbox" /> 🔇 Hoàn toàn yên tĩnh</label>
+            <label class="filter-option"><input type="checkbox" checked /> 🔉 Khá yên tĩnh</label>
+            <label class="filter-option"><input type="checkbox" /> 🔊 Có thể nói chuyện</label>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="showToast('Đã áp dụng bộ lọc!','success')">Áp dụng bộ lọc</button>
+      </div>
+      <!-- RESULTS -->
+      <div>
+        <div class="sort-bar">
+          <span class="sort-label">Tìm thấy <strong>10 không gian</strong> tại Hà Nội</span>
+          <select class="sort-select">
+            <option>Phổ biến nhất</option>
+            <option>Giá thấp nhất</option>
+            <option>Đánh giá cao</option>
+            <option>Mới nhất</option>
+          </select>
+        </div>
+        <div class="cards-grid" id="search-cards"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: DETAIL ========== -->
+<div class="page" id="page-detail">
+  <div class="detail-layout">
+    <!-- LEFT CONTENT -->
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <button class="btn btn-ghost" onclick="showPage('search')" style="padding:8px 12px">← Quay lại</button>
+        <div style="font-size:13px;color:var(--muted)">Hà Nội / Hoàn Kiếm / The Silent Room</div>
+      </div>
+      <h1 style="font-size:28px;font-weight:700;margin-bottom:8px" id="detail-name">The Silent Room</h1>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap">
+        <div class="card-rating"><span class="stars">⭐⭐⭐⭐⭐</span><span class="rating-num">4.9</span><span class="review-count">(128 đánh giá)</span></div>
+        <div style="font-size:14px;color:var(--muted)">📍 Phố Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội</div>
+      </div>
+
+      <!-- GALLERY -->
+      <div class="gallery">
+        <div class="gallery-main">📚</div>
+        <div class="gallery-thumb">💻</div>
+        <div class="gallery-thumb">☕</div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="detail-section">
+        <div class="detail-h2">Về không gian này</div>
+        <p style="color:var(--muted);line-height:1.8;font-size:15px">The Silent Room là không gian học tập cao cấp tại trung tâm Hà Nội. Được thiết kế tối giản, yên tĩnh tuyệt đối, phù hợp cho sinh viên, freelancer và những ai cần tập trung làm việc. Hệ thống cách âm chuyên nghiệp, ánh sáng tự nhiên và ghế ergonomic mang lại trải nghiệm học tập tốt nhất.</p>
+      </div>
+
+      <!-- AMENITIES -->
+      <div class="detail-section">
+        <div class="detail-h2">Tiện nghi</div>
+        <div class="detail-amenities">
+          <div class="detail-amenity">📶 Wi-Fi 300Mbps</div>
+          <div class="detail-amenity">❄️ Máy lạnh</div>
+          <div class="detail-amenity">☕ Cà phê miễn phí</div>
+          <div class="detail-amenity">🔌 Ổ cắm mỗi bàn</div>
+          <div class="detail-amenity">🖨️ Máy in/scan</div>
+          <div class="detail-amenity">🪟 Ánh sáng tự nhiên</div>
+          <div class="detail-amenity">🔇 Cách âm chuyên nghiệp</div>
+          <div class="detail-amenity">🅿️ Bãi xe miễn phí</div>
+        </div>
+      </div>
+
+      <!-- INFO -->
+      <div class="detail-section">
+        <div class="detail-h2">Thông tin chi tiết</div>
+        <div class="detail-info-grid">
+          <div class="detail-info-item"><div class="detail-info-label">Giờ mở cửa</div><div class="detail-info-val">7:00 - 23:00</div></div>
+          <div class="detail-info-item"><div class="detail-info-label">Sức chứa</div><div class="detail-info-val">1 - 4 người</div></div>
+          <div class="detail-info-item"><div class="detail-info-label">Loại không gian</div><div class="detail-info-val">Study Room riêng</div></div>
+          <div class="detail-info-item"><div class="detail-info-label">Chính sách hủy</div><div class="detail-info-val">Hủy trước 2h miễn phí</div></div>
+        </div>
+      </div>
+
+      <!-- TIME SLOTS -->
+      <div class="detail-section">
+        <div class="detail-h2">Khung giờ còn trống hôm nay</div>
+        <div class="time-slots" id="time-slots-display">
+          <div class="time-slot">07:00 - 08:00</div>
+          <div class="time-slot booked">08:00 - 09:00</div>
+          <div class="time-slot booked">09:00 - 10:00</div>
+          <div class="time-slot">10:00 - 11:00</div>
+          <div class="time-slot">11:00 - 12:00</div>
+          <div class="time-slot booked">13:00 - 14:00</div>
+          <div class="time-slot">14:00 - 15:00</div>
+          <div class="time-slot">15:00 - 16:00</div>
+          <div class="time-slot">16:00 - 17:00</div>
+          <div class="time-slot booked">17:00 - 18:00</div>
+          <div class="time-slot">19:00 - 20:00</div>
+          <div class="time-slot">20:00 - 21:00</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:12px;height:12px;border-radius:3px;background:var(--surface);border:1.5px solid var(--border);display:inline-block"></span>Còn trống</span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:12px;height:12px;border-radius:3px;background:var(--primary);display:inline-block"></span>Đã chọn</span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:12px;height:12px;border-radius:3px;background:var(--bg);border:1.5px solid var(--border);display:inline-block;opacity:.5"></span>Đã đặt</span>
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <div class="detail-section">
+        <div class="detail-h2">Vị trí</div>
+        <div class="map-placeholder">🗺️<span>Phố Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội</span></div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="detail-section">
+        <div class="detail-h2">Đánh giá từ người dùng</div>
+        <div style="display:flex;align-items:center;gap:20px;margin-bottom:24px;padding:20px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="text-align:center"><div style="font-size:48px;font-weight:700;color:var(--primary);line-height:1">4.9</div><div class="stars">⭐⭐⭐⭐⭐</div><div style="font-size:12px;color:var(--muted);margin-top:4px">128 đánh giá</div></div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:12px;color:var(--muted);width:60px">Vệ sinh</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px"><div style="width:96%;height:100%;background:var(--primary);border-radius:3px"></div></div><span style="font-size:12px;font-weight:600;width:24px">4.9</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:12px;color:var(--muted);width:60px">Yên tĩnh</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px"><div style="width:100%;height:100%;background:var(--primary);border-radius:3px"></div></div><span style="font-size:12px;font-weight:600;width:24px">5.0</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:12px;color:var(--muted);width:60px">Wi-Fi</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px"><div style="width:94%;height:100%;background:var(--primary);border-radius:3px"></div></div><span style="font-size:12px;font-weight:600;width:24px">4.7</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--muted);width:60px">Giá trị</span><div style="flex:1;height:6px;background:var(--border);border-radius:3px"><div style="width:90%;height:100%;background:var(--primary);border-radius:3px"></div></div><span style="font-size:12px;font-weight:600;width:24px">4.5</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="padding:16px;background:var(--bg);border-radius:var(--radius-xs);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="author-avatar" style="width:36px;height:36px;font-size:14px">NT</div><div><div style="font-weight:600;font-size:13px">Nguyễn Thảo</div><div style="font-size:11px;color:var(--muted)">2 ngày trước</div></div><div style="margin-left:auto;color:var(--warning);font-size:13px">⭐ 5.0</div></div>
+            <p style="font-size:14px;color:var(--muted);line-height:1.7">Cực kỳ yên tĩnh, wifi nhanh, bàn rộng. Đặt lại nhiều lần rồi!</p>
+          </div>
+          <div style="padding:16px;background:var(--bg);border-radius:var(--radius-xs);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="author-avatar" style="width:36px;height:36px;font-size:14px;background:linear-gradient(135deg,var(--accent),var(--secondary))">MH</div><div><div style="font-weight:600;font-size:13px">Minh Hùng</div><div style="font-size:11px;color:var(--muted)">1 tuần trước</div></div><div style="margin-left:auto;color:var(--warning);font-size:13px">⭐ 4.8</div></div>
+            <p style="font-size:14px;color:var(--muted);line-height:1.7">Không gian đẹp, cà phê ngon. Ghế ngồi rất thoải mái. Sẽ giới thiệu cho bạn bè.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKING SIDEBAR -->
+    <div class="booking-sidebar">
+      <div class="booking-card">
+        <div class="booking-price">35.000đ <span>/ giờ</span></div>
+        <div class="booking-rating">⭐ <strong>4.9</strong> <span style="color:var(--muted);font-size:13px">· 128 đánh giá</span></div>
+        <div class="booking-field">
+          <label>📅 Ngày đặt</label>
+          <input type="date" id="book-date" oninput="calcTotal()" />
+        </div>
+        <div class="booking-field">
+          <label>⏰ Giờ bắt đầu</label>
+          <select id="book-start" oninput="calcTotal()">
+            <option value="7">07:00</option>
+            <option value="8">08:00</option>
+            <option value="9" selected>09:00</option>
+            <option value="10">10:00</option>
+            <option value="11">11:00</option>
+            <option value="14">14:00</option>
+            <option value="15">15:00</option>
+            <option value="16">16:00</option>
+            <option value="19">19:00</option>
+            <option value="20">20:00</option>
+          </select>
+        </div>
+        <div class="booking-field">
+          <label>⌛ Số giờ</label>
+          <select id="book-hours" oninput="calcTotal()">
+            <option value="1">1 giờ</option>
+            <option value="2" selected>2 giờ</option>
+            <option value="3">3 giờ</option>
+            <option value="4">4 giờ</option>
+          </select>
+        </div>
+        <div class="booking-field">
+          <label>👥 Số người</label>
+          <select>
+            <option>1 người</option>
+            <option>2 người</option>
+            <option>3-4 người</option>
+          </select>
+        </div>
+        <div class="booking-summary">
+          <div class="booking-summary-row"><span>35.000đ × <span id="summary-hours">2</span> giờ</span><span id="summary-base">70.000đ</span></div>
+          <div class="booking-summary-row"><span>Phí dịch vụ (5%)</span><span id="summary-fee">3.500đ</span></div>
+          <div class="booking-summary-total"><span>Tổng cộng</span><span id="summary-total">73.500đ</span></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="showPage('booking')">Đặt ngay</button>
+        <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">🔒 Thanh toán an toàn · Hủy miễn phí trước 2h</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: BOOKING FLOW ========== -->
+<div class="page" id="page-booking">
+  <div class="booking-flow">
+    <div style="text-align:center;margin-bottom:8px">
+      <h1 style="font-size:24px;font-weight:700">Đặt chỗ</h1>
+      <p style="color:var(--muted);font-size:14px;margin-top:6px">The Silent Room · Hoàn Kiếm, Hà Nội</p>
+    </div>
+    <!-- STEPS -->
+    <div class="flow-steps" id="flow-steps">
+      <div class="flow-step"><div class="step-circle active" id="sc1">1</div><div class="step-label active">Ngày & giờ</div></div>
+      <div class="step-line" id="sl1"></div>
+      <div class="flow-step"><div class="step-circle" id="sc2">2</div><div class="step-label">Xác nhận</div></div>
+      <div class="step-line" id="sl2"></div>
+      <div class="flow-step"><div class="step-circle" id="sc3">3</div><div class="step-label">Thanh toán</div></div>
+      <div class="step-line" id="sl3"></div>
+      <div class="flow-step"><div class="step-circle" id="sc4">4</div><div class="step-label">Hoàn tất</div></div>
+    </div>
+
+    <div class="flow-card">
+      <!-- STEP 1: CHỌN NGÀY GIỜ -->
+      <div class="flow-content active" id="step1">
+        <div style="font-size:16px;font-weight:700;margin-bottom:20px">Chọn ngày & khung giờ</div>
+        <!-- Calendar -->
+        <div style="margin-bottom:24px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <button onclick="changeMonth(-1)" style="border:none;background:none;cursor:pointer;font-size:20px;color:var(--muted);padding:4px 8px">‹</button>
+            <div style="font-weight:700;font-size:15px" id="cal-month">Tháng 6, 2025</div>
+            <button onclick="changeMonth(1)" style="border:none;background:none;cursor:pointer;font-size:20px;color:var(--muted);padding:4px 8px">›</button>
+          </div>
+          <div class="date-grid" id="calendar"></div>
+        </div>
+        <!-- Time slots -->
+        <div style="margin-bottom:24px">
+          <div style="font-weight:600;font-size:14px;margin-bottom:12px">Chọn khung giờ</div>
+          <div class="time-slots" id="booking-slots">
+            <div class="time-slot" onclick="selectSlot(this)">07:00</div>
+            <div class="time-slot booked">08:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">09:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">10:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">11:00</div>
+            <div class="time-slot booked">13:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">14:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">15:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">19:00</div>
+            <div class="time-slot" onclick="selectSlot(this)">20:00</div>
+          </div>
+        </div>
+        <!-- Duration -->
+        <div class="booking-field" style="margin-bottom:0">
+          <label>⌛ Số giờ</label>
+          <select style="max-width:200px">
+            <option>1 giờ — 35.000đ</option>
+            <option selected>2 giờ — 70.000đ</option>
+            <option>3 giờ — 105.000đ</option>
+            <option>4 giờ — 140.000đ</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:24px">
+          <button class="btn btn-primary" onclick="flowNext(2)" style="padding:12px 28px">Tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: XÁC NHẬN -->
+      <div class="flow-content" id="step2">
+        <div style="font-size:16px;font-weight:700;margin-bottom:20px">Xác nhận thông tin</div>
+        <div style="background:var(--bg);border-radius:var(--radius-sm);padding:20px;border:1px solid var(--border);margin-bottom:24px">
+          <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+            <div style="width:56px;height:56px;border-radius:var(--radius-xs);background:linear-gradient(135deg,#DBEAFE,#EDE9FE);display:flex;align-items:center;justify-content:center;font-size:28px">📚</div>
+            <div><div style="font-weight:700;font-size:15px">The Silent Room</div><div style="font-size:13px;color:var(--muted)">📍 Hoàn Kiếm, Hà Nội</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ngày</div><div style="font-weight:600;font-size:14px">Thứ 4, 18/06/2025</div></div>
+            <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Thời gian</div><div style="font-weight:600;font-size:14px">09:00 – 11:00</div></div>
+            <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Số giờ</div><div style="font-weight:600;font-size:14px">2 giờ</div></div>
+            <div><div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Số người</div><div style="font-weight:600;font-size:14px">1 người</div></div>
+          </div>
+        </div>
+        <div class="form-group"><label>Ghi chú cho Host (tuỳ chọn)</label><input type="text" placeholder="VD: Cần bàn gần cửa sổ, cần thêm ghế..." /></div>
+        <div style="background:var(--bg);border-radius:var(--radius-xs);padding:16px;border:1px solid var(--border)">
+          <div class="booking-summary-row"><span>35.000đ × 2 giờ</span><span>70.000đ</span></div>
+          <div class="booking-summary-row"><span>Phí dịch vụ (5%)</span><span>3.500đ</span></div>
+          <div class="booking-summary-total"><span>Tổng cộng</span><span style="color:var(--primary)">73.500đ</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:24px">
+          <button class="btn btn-ghost" onclick="flowNext(1)">← Quay lại</button>
+          <button class="btn btn-primary" onclick="flowNext(3)" style="padding:12px 28px">Thanh toán →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: THANH TOÁN -->
+      <div class="flow-content" id="step3">
+        <div style="font-size:16px;font-weight:700;margin-bottom:20px">Chọn phương thức thanh toán</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+          <label style="display:flex;align-items:center;gap:14px;padding:16px;border:2px solid var(--primary);border-radius:var(--radius-sm);cursor:pointer;background:rgba(37,99,235,.04)">
+            <input type="radio" name="pay" checked style="accent-color:var(--primary)" /> <span style="font-size:20px">💳</span><div><div style="font-weight:600;font-size:14px">Thẻ ngân hàng / Visa / Mastercard</div><div style="font-size:12px;color:var(--muted)">Thanh toán trực tuyến an toàn</div></div>
+          </label>
+          <label style="display:flex;align-items:center;gap:14px;padding:16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer">
+            <input type="radio" name="pay" style="accent-color:var(--primary)" /> <span style="font-size:20px">📱</span><div><div style="font-weight:600;font-size:14px">Ví điện tử (MoMo, VNPay, ZaloPay)</div><div style="font-size:12px;color:var(--muted)">Nhanh chóng, tiện lợi</div></div>
+          </label>
+          <label style="display:flex;align-items:center;gap:14px;padding:16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer">
+            <input type="radio" name="pay" style="accent-color:var(--primary)" /> <span style="font-size:20px">🏦</span><div><div style="font-weight:600;font-size:14px">Chuyển khoản ngân hàng</div><div style="font-size:12px;color:var(--muted)">Xác nhận trong 30 phút</div></div>
+          </label>
+        </div>
+        <div class="form-group"><label>Số thẻ</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="form-group"><label>Ngày hết hạn</label><input type="text" placeholder="MM/YY" maxlength="5" /></div>
+          <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="3" /></div>
+        </div>
+        <div class="form-group"><label>Tên chủ thẻ</label><input type="text" placeholder="NGUYEN VAN A" /></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:var(--radius-xs);margin-bottom:24px">
+          <span>🔒</span><span style="font-size:13px;color:var(--success)">Thông tin thẻ được mã hoá và bảo mật tuyệt đối</span>
+        </div>
+        <div style="background:var(--bg);border-radius:var(--radius-xs);padding:16px;border:1px solid var(--border);margin-bottom:20px">
+          <div class="booking-summary-total"><span>Thanh toán</span><span style="color:var(--primary)">73.500đ</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <button class="btn btn-ghost" onclick="flowNext(2)">← Quay lại</button>
+          <button class="btn btn-primary" onclick="flowNext(4)" style="padding:12px 28px">Xác nhận thanh toán 💳</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: THÀNH CÔNG -->
+      <div class="flow-content" id="step4" style="text-align:center;padding:20px 0">
+        <div class="success-icon">✅</div>
+        <div style="font-size:24px;font-weight:700;margin-bottom:8px;color:var(--success)">Đặt chỗ thành công!</div>
+        <p style="color:var(--muted);font-size:15px;margin-bottom:8px">Xác nhận đã được gửi đến email của bạn.</p>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:20px">The Silent Room · Thứ 4, 18/06/2025 · 09:00 – 11:00</p>
+        <div class="booking-code">SS-2025-4821</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:28px">Lưu mã đặt chỗ này để check-in tại quầy lễ tân</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showPage('dashboard')">Xem lịch đặt của tôi</button>
+          <button class="btn btn-outline" onclick="showPage('home')">Về trang chủ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: AUTH ========== -->
+<div class="page" id="page-auth">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div id="auth-login">
+        <div class="auth-title">Chào mừng trở lại! 👋</div>
+        <div class="auth-sub">Đăng nhập để tiếp tục đặt chỗ học tập</div>
+        <button class="btn-google" onclick="showToast('Đang chuyển hướng đến Google...','success')">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+          Đăng nhập với Google
+        </button>
+        <div class="auth-divider">hoặc</div>
+        <div class="form-group" id="fg-email">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="ban@email.com" oninput="clearError('fg-email')" />
+          <div class="form-error">Email không hợp lệ</div>
+        </div>
+        <div class="form-group" id="fg-pass">
+          <label>Mật khẩu</label>
+          <input type="password" id="login-pass" placeholder="••••••••" oninput="clearError('fg-pass')" />
+          <div class="form-error">Mật khẩu phải có ít nhất 6 ký tự</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+          <a style="font-size:13px;color:var(--primary);cursor:pointer;font-weight:500">Quên mật khẩu?</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:12px;font-size:15px" onclick="doLogin()">Đăng nhập</button>
+        <div class="auth-switch">Chưa có tài khoản? <a onclick="switchAuth('register')">Đăng ký ngay</a></div>
+      </div>
+      <div id="auth-register" style="display:none">
+        <div class="auth-title">Tạo tài khoản 🚀</div>
+        <div class="auth-sub">Tham gia cùng 12,000+ người dùng StudySpace</div>
+        <button class="btn-google" onclick="showToast('Đang chuyển hướng đến Google...','success')">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+          Đăng ký với Google
+        </button>
+        <div class="auth-divider">hoặc</div>
+        <div class="form-group"><label>Họ tên</label><input type="text" placeholder="Nguyễn Văn A" /></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="ban@email.com" /></div>
+        <div class="form-group"><label>Mật khẩu</label><input type="password" placeholder="Tối thiểu 8 ký tự" /></div>
+        <div class="form-group"><label>Xác nhận mật khẩu</label><input type="password" placeholder="Nhập lại mật khẩu" /></div>
+        <button class="btn btn-primary" style="width:100%;padding:12px;font-size:15px" onclick="doRegister()">Tạo tài khoản</button>
+        <div class="auth-switch">Đã có tài khoản? <a onclick="switchAuth('login')">Đăng nhập</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: DASHBOARD ========== -->
+<div class="page" id="page-dashboard">
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar-nav">
+      <div class="sidebar-avatar">NT</div>
+      <div class="sidebar-name">Nguyễn Thảo</div>
+      <div class="sidebar-email">thao@email.com</div>
+      <div class="sidebar-menu">
+        <button class="sidebar-link active" onclick="switchDash('overview')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Tổng quan
+        </button>
+        <button class="sidebar-link" onclick="switchDash('bookings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Lịch đặt chỗ
+        </button>
+        <button class="sidebar-link" onclick="switchDash('favorites')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Yêu thích
+        </button>
+        <button class="sidebar-link" onclick="switchDash('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Hồ sơ
+        </button>
+        <button class="sidebar-link" onclick="showPage('home')" style="margin-top:8px;color:var(--danger)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Đăng xuất
+        </button>
+      </div>
+    </div>
+    <!-- CONTENT -->
+    <div class="dash-content">
+      <!-- OVERVIEW -->
+      <div id="dash-overview">
+        <div style="font-size:20px;font-weight:700;margin-bottom:20px">Xin chào, Thảo! 👋</div>
+        <div class="dash-stats">
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-val">8</div>
+            <div class="stat-lbl">Lần đặt chỗ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-val">24h</div>
+            <div class="stat-lbl">Tổng giờ học</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-val">5</div>
+            <div class="stat-lbl">Yêu thích</div>
+          </div>
+        </div>
+        <!-- Upcoming -->
+        <div class="dash-card" style="margin-top:0">
+          <div class="dash-card-header">
+            <div class="dash-card-title">Lịch đặt sắp tới</div>
+            <button class="btn btn-ghost" style="font-size:13px" onclick="switchDash('bookings')">Xem tất cả →</button>
+          </div>
+          <div class="booking-item">
+            <div class="booking-item-icon">📚</div>
+            <div class="booking-item-info">
+              <div class="booking-item-name">The Silent Room</div>
+              <div class="booking-item-meta">📅 Thứ 4, 18/06/2025 · 09:00 – 11:00 · Hoàn Kiếm, HN</div>
+            </div>
+            <span class="booking-status status-upcoming">Sắp tới</span>
+          </div>
+          <div class="booking-item">
+            <div class="booking-item-icon">💻</div>
+            <div class="booking-item-info">
+              <div class="booking-item-name">FocusHub Coworking</div>
+              <div class="booking-item-meta">📅 Thứ 6, 20/06/2025 · 14:00 – 17:00 · Cầu Giấy, HN</div>
+            </div>
+            <span class="booking-status status-upcoming">Sắp tới</span>
+          </div>
+        </div>
+      </div>
+      <!-- BOOKINGS -->
+      <div id="dash-bookings" style="display:none">
+        <div style="font-size:20px;font-weight:700;margin-bottom:20px">Lịch đặt chỗ của tôi</div>
+        <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="padding:8px 16px;font-size:13px">Tất cả</button>
+          <button class="btn btn-ghost" style="padding:8px 16px;font-size:13px;border:1px solid var(--border)">Sắp tới</button>
+          <button class="btn btn-ghost" style="padding:8px 16px;font-size:13px;border:1px solid var(--border)">Đã hoàn thành</button>
+          <button class="btn btn-ghost" style="padding:8px 16px;font-size:13px;border:1px solid var(--border)">Đã hủy</button>
+        </div>
+        <div class="dash-card">
+          <div class="booking-item">
+            <div class="booking-item-icon">📚</div>
+            <div class="booking-item-info">
+              <div class="booking-item-name">The Silent Room <span style="font-family:monospace;font-size:11px;color:var(--muted);margin-left:8px">#SS-2025-4821</span></div>
+              <div class="booking-item-meta">📅 18/06/2025 · 09:00 – 11:00 · 73.500đ</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+              <span class="booking-status status-upcoming">Sắp tới</span>
+              <button class="btn btn-ghost" style="font-size:12px;padding:4px 8px;color:var(--danger)" onclick="showToast('Đã hủy đặt chỗ','error')">Hủy</button>
+            </div>
+          </div>
+          <div class="booking-item">
+            <div class="booking-item-icon">💻</div>
+            <div class="booking-item-info">
+              <div class="booking-item-name">FocusHub Coworking <span style="font-family:monospace;font-size:11px;color:var(--muted);margin-left:8px">#SS-2025-4800</span></div>
+              <div class="booking-item-meta">📅 20/06/2025 · 14:00 – 17:00 · 105.000đ</div>
+            </div>
+            <span class="booking-status status-upcoming">Sắp tới</span>
+          </div>
+          <div class="booking-item">
+            <div class="booking-item-icon">☕</div>
+            <div class="booking-item-info">
+              <div class="booking-item-name">Cafe Study Corner</div>
+              <div class="booking-item-meta">📅 10/06/2025 · 09:00 – 11:00 · 60.000đ</div>
+            </div>
+            <span class="booking-status status-completed">Hoàn thành</span>
+          </div>
+          <div class="booking-item">
+            <div class="booking-item-icon">🏢</div>
+            <div class="booking-item-info">
+              <div class="booking-item-name">WorkSpace Pro</div>
+              <div class="booking-item-meta">📅 05/06/2025 · 13:00 – 16:00 · 90.000đ</div>
+            </div>
+            <span class="booking-status status-cancelled">Đã hủy</span>
+          </div>
+        </div>
+      </div>
+      <!-- FAVORITES -->
+      <div id="dash-favorites" style="display:none">
+        <div style="font-size:20px;font-weight:700;margin-bottom:20px">Không gian yêu thích</div>
+        <div class="cards-grid" id="fav-cards"></div>
+      </div>
+      <!-- PROFILE -->
+      <div id="dash-profile" style="display:none">
+        <div style="font-size:20px;font-weight:700;margin-bottom:20px">Hồ sơ cá nhân</div>
+        <div class="dash-card">
+          <div style="display:flex;align-items:center;gap:20px;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border)">
+            <div class="author-avatar" style="width:72px;height:72px;font-size:24px">NT</div>
+            <div>
+              <div style="font-weight:700;font-size:18px;margin-bottom:4px">Nguyễn Thảo</div>
+              <div style="color:var(--muted);font-size:14px;margin-bottom:8px">thao@email.com</div>
+              <button class="btn btn-outline" style="font-size:12px;padding:6px 14px">Đổi ảnh đại diện</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group"><label>Họ tên</label><input type="text" value="Nguyễn Thảo" /></div>
+            <div class="form-group"><label>Số điện thoại</label><input type="tel" value="0912 345 678" /></div>
+            <div class="form-group"><label>Email</label><input type="email" value="thao@email.com" /></div>
+            <div class="form-group"><label>Ngày sinh</label><input type="date" value="2000-05-15" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Đã lưu thông tin thành công!','success')" style="margin-top:8px">Lưu thay đổi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: HOST DASHBOARD ========== -->
+<div class="page" id="page-host">
+  <div class="dashboard-layout">
+    <div class="sidebar-nav">
+      <div class="sidebar-avatar" style="background:linear-gradient(135deg,var(--success),var(--secondary))">MH</div>
+      <div class="sidebar-name">Minh Hùng (Host)</div>
+      <div class="sidebar-email">host@email.com</div>
+      <div class="sidebar-menu">
+        <button class="sidebar-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Tổng quan
+        </button>
+        <button class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Không gian của tôi
+        </button>
+        <button class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Quản lý đặt chỗ
+        </button>
+        <button class="sidebar-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Doanh thu
+        </button>
+        <button class="sidebar-link" onclick="showPage('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Về trang chủ
+        </button>
+      </div>
+    </div>
+    <div class="dash-content">
+      <div style="font-size:20px;font-weight:700;margin-bottom:20px">Host Dashboard 🏠</div>
+      <div class="dash-stats">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(16,185,129,.1)">💰</div>
+          <div class="stat-val" style="color:var(--success)">4.2M</div>
+          <div class="stat-lbl">Doanh thu tháng này</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(14,165,233,.1)">📅</div>
+          <div class="stat-val">48</div>
+          <div class="stat-lbl">Lượt đặt tháng này</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,.1)">⭐</div>
+          <div class="stat-val">4.8</div>
+          <div class="stat-lbl">Đánh giá trung bình</div>
+        </div>
+      </div>
+      <!-- REVENUE CHART -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <div class="dash-card-title">Doanh thu 6 tháng gần đây</div>
+          <span style="font-size:13px;color:var(--success)">↑ +18% so với tháng trước</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;padding:0 4px">
+          <span>T1</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span>
+        </div>
+        <div class="revenue-chart">
+          <div class="chart-bar" style="height:60%" title="T1: 2.5M"></div>
+          <div class="chart-bar" style="height:45%" title="T2: 1.9M"></div>
+          <div class="chart-bar" style="height:75%" title="T3: 3.1M"></div>
+          <div class="chart-bar" style="height:55%" title="T4: 2.3M"></div>
+          <div class="chart-bar" style="height:85%" title="T5: 3.6M"></div>
+          <div class="chart-bar" style="height:100%" title="T6: 4.2M"></div>
+        </div>
+      </div>
+      <!-- RECENT BOOKINGS -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <div class="dash-card-title">Đặt chỗ gần đây</div>
+          <button class="btn btn-primary" style="font-size:12px;padding:7px 14px" onclick="showToast('Tính năng đang phát triển','success')">+ Thêm không gian</button>
+        </div>
+        <div class="booking-item">
+          <div class="author-avatar" style="width:40px;height:40px;font-size:15px">NT</div>
+          <div class="booking-item-info">
+            <div class="booking-item-name">Nguyễn Thảo · The Silent Room</div>
+            <div class="booking-item-meta">18/06/2025 · 09:00 – 11:00 · 70.000đ</div>
+          </div>
+          <span class="booking-status status-upcoming">Sắp tới</span>
+        </div>
+        <div class="booking-item">
+          <div class="author-avatar" style="width:40px;height:40px;font-size:15px;background:linear-gradient(135deg,var(--accent),var(--secondary))">LA</div>
+          <div class="booking-item-info">
+            <div class="booking-item-name">Linh Anh · The Silent Room</div>
+            <div class="booking-item-meta">16/06/2025 · 14:00 – 16:00 · 70.000đ</div>
+          </div>
+          <span class="booking-status status-completed">Hoàn thành</span>
+        </div>
+        <div class="booking-item">
+          <div class="author-avatar" style="width:40px;height:40px;font-size:15px;background:linear-gradient(135deg,var(--success),#0EA5E9)">TH</div>
+          <div class="booking-item-info">
+            <div class="booking-item-name">Trần Hùng · The Silent Room</div>
+            <div class="booking-item-meta">14/06/2025 · 09:00 – 12:00 · 105.000đ</div>
+          </div>
+          <span class="booking-status status-completed">Hoàn thành</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const spaces = [
+  {id:1,name:'The Silent Room',addr:'Hoàn Kiếm, Hà Nội',rating:4.9,reviews:128,price:35,type:'Study Room',emoji:'📚',tags:['wifi','quiet','ac'],featured:true,fav:false},
+  {id:2,name:'FocusHub Coworking',addr:'Cầu Giấy, Hà Nội',rating:4.7,reviews:96,price:45,type:'Coworking',emoji:'💻',tags:['wifi','ac','cafe'],featured:true,fav:false},
+  {id:3,name:'Cafe Study Corner',addr:'Đống Đa, Hà Nội',rating:4.5,reviews:64,price:30,type:'Cafe',emoji:'☕',tags:['wifi','cafe'],featured:true,fav:true},
+  {id:4,name:'Library Premium',addr:'Thanh Xuân, Hà Nội',rating:4.8,reviews:112,price:50,type:'Thư viện',emoji:'📖',tags:['quiet','ac','wifi'],featured:false,fav:false},
+  {id:5,name:'WorkSpace Pro',addr:'Ba Đình, Hà Nội',rating:4.6,reviews:80,price:40,type:'Coworking',emoji:'🏢',tags:['wifi','ac'],featured:false,fav:true},
+  {id:6,name:'Zen Study Room',addr:'Tây Hồ, Hà Nội',rating:4.9,reviews:55,price:55,type:'Study Room',emoji:'🌿',tags:['quiet','wifi','ac'],featured:true,fav:false},
+  {id:7,name:'Digital Nomad Hub',addr:'Quận 1, TP.HCM',rating:4.7,reviews:200,price:60,type:'Coworking',emoji:'🌐',tags:['wifi','ac','cafe'],featured:false,fav:false},
+  {id:8,name:'Scholar Den',addr:'Bình Thạnh, TP.HCM',rating:4.6,reviews:44,price:35,type:'Study Room',emoji:'🎓',tags:['quiet','wifi'],featured:false,fav:false},
+  {id:9,name:'Mindful Space',addr:'Sơn Trà, Đà Nẵng',rating:4.8,reviews:38,price:40,type:'Study Room',emoji:'🧘',tags:['quiet','wifi','ac'],featured:false,fav:false},
+  {id:10,name:'The Reading Lounge',addr:'Hải Châu, Đà Nẵng',rating:4.5,reviews:29,price:25,type:'Thư viện',emoji:'🛋️',tags:['quiet','wifi','cafe'],featured:false,fav:false},
+];
+
+function renderCard(s, onclick='showDetail()'){
+  const tagHtml = s.tags.map(t=>`<span class="tag ${t}">${t==='wifi'?'📶 Wi-Fi':t==='quiet'?'🔇 Yên tĩnh':t==='ac'?'❄️ AC':'☕ Cafe'}</span>`).join('');
+  return `<div class="space-card" onclick="${onclick}">
+    <div class="card-img">
+      <span class="card-badge">${s.type}</span>
+      <button class="card-fav" onclick="event.stopPropagation();toggleFav(${s.id},this)" title="Yêu thích">${s.fav?'❤️':'🤍'}</button>
+      ${s.emoji}
+    </div>
+    <div class="card-body">
+      <div class="card-name">${s.name}</div>
+      <div class="card-addr">📍 ${s.addr}</div>
+      <div class="card-rating"><span class="stars">${'⭐'.repeat(Math.floor(s.rating))}</span><span class="rating-num">${s.rating}</span><span class="review-count">(${s.reviews} đánh giá)</span></div>
+      <div class="card-tags">${tagHtml}</div>
+      <div class="card-footer">
+        <div class="card-price">${s.price}.000đ <span>/ giờ</span></div>
+        <button class="btn btn-primary" style="font-size:12px;padding:7px 14px" onclick="event.stopPropagation();showDetail()">Đặt ngay</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleFav(id, btn){
+  const s = spaces.find(x=>x.id===id);
+  if(s){s.fav=!s.fav; btn.textContent=s.fav?'❤️':'🤍';}
+  showToast(s.fav?'Đã thêm vào yêu thích ❤️':'Đã bỏ yêu thích','success');
+}
+
+document.getElementById('featured-cards').innerHTML = spaces.filter(s=>s.featured).map(s=>renderCard(s,'showDetail()')).join('');
+document.getElementById('search-cards').innerHTML = spaces.map(s=>renderCard(s,'showDetail()')).join('');
+document.getElementById('fav-cards').innerHTML = spaces.filter(s=>s.fav).map(s=>renderCard(s,'showDetail()')).join('');
+
+// ============ NAVIGATION ============
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(p==='search') document.getElementById('search-cards').innerHTML=spaces.map(s=>renderCard(s,'showDetail()')).join('');
+}
+
+function showDetail(){showPage('detail');}
+
+// ============ NAVBAR SCROLL ============
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('solid',window.scrollY>60);
+});
+
+// ============ THEME ============
+let dark=false;
+function toggleTheme(){
+  dark=!dark;
+  document.documentElement.setAttribute('data-theme',dark?'dark':'');
+  document.querySelector('.theme-toggle').textContent=dark?'☀️':'🌙';
+}
+
+// ============ MOBILE MENU ============
+function toggleMenu(){
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ============ AUTH ============
+function switchAuth(t){
+  document.getElementById('auth-login').style.display=t==='login'?'block':'none';
+  document.getElementById('auth-register').style.display=t==='register'?'block':'none';
+}
+function clearError(id){document.getElementById(id).classList.remove('error');}
+
+function doLogin(){
+  let ok=true;
+  const email=document.getElementById('login-email').value;
+  const pass=document.getElementById('login-pass').value;
+  if(!email||!email.includes('@')){document.getElementById('fg-email').classList.add('error');ok=false;}
+  if(!pass||pass.length<6){document.getElementById('fg-pass').classList.add('error');ok=false;}
+  if(ok){showToast('Đăng nhập thành công! 🎉','success');setTimeout(()=>showPage('dashboard'),800);}
+}
+function doRegister(){
+  showToast('Tạo tài khoản thành công! 🎉','success');
+  setTimeout(()=>showPage('dashboard'),800);
+}
+
+// ============ DASHBOARD ============
+function switchDash(tab){
+  ['overview','bookings','favorites','profile'].forEach(t=>{
+    const el=document.getElementById('dash-'+t);
+    if(el) el.style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('#page-dashboard .sidebar-link').forEach((l,i)=>{
+    const tabs=['overview','bookings','favorites','profile'];
+    l.classList.toggle('active',tabs[i]===tab);
+  });
+  if(tab==='favorites') document.getElementById('fav-cards').innerHTML=spaces.filter(s=>s.fav).map(s=>renderCard(s,'showDetail()')).join('');
+}
+
+// ============ BOOKING FLOW ============
+let flowStep=1;
+function flowNext(step){
+  document.querySelectorAll('.flow-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('step'+step).classList.add('active');
+  [1,2,3,4].forEach(i=>{
+    const c=document.getElementById('sc'+i);
+    if(i<step){c.classList.add('done');c.textContent='✓';}
+    else if(i===step){c.classList.add('active');c.classList.remove('done');}
+    else{c.classList.remove('active','done');c.textContent=i;}
+    const l=document.getElementById('sl'+i);
+    if(l) l.classList.toggle('done',i<step);
+  });
+  document.querySelectorAll('.step-label').forEach((l,i)=>{
+    l.classList.toggle('active',i+1===step);
+  });
+  flowStep=step;
+  if(step===4) showToast('Đặt chỗ thành công! Mã: SS-2025-4821 🎉','success');
+}
+
+// ============ CALENDAR ============
+let calDate=new Date(2025,5,1);
+const DAYS_VI=['CN','T2','T3','T4','T5','T6','T7'];
+const MONTHS_VI=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+
+function renderCalendar(){
+  const cal=document.getElementById('calendar');
+  if(!cal)return;
+  const y=calDate.getFullYear(),m=calDate.getMonth();
+  document.getElementById('cal-month').textContent=`${MONTHS_VI[m]}, ${y}`;
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  let html=DAYS_VI.map(d=>`<div class="date-cell day-label">${d}</div>`).join('');
+  for(let i=0;i<first;i++) html+=`<div class="date-cell disabled"></div>`;
+  const today=new Date();
+  for(let d=1;d<=days;d++){
+    const isPast=new Date(y,m,d)<new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    html+=`<div class="date-cell${isPast?' disabled':''}" onclick="selectDate(this,${d})">${d}</div>`;
+  }
+  cal.innerHTML=html;
+}
+
+function changeMonth(dir){calDate.setMonth(calDate.getMonth()+dir);renderCalendar();}
+function selectDate(el,d){
+  document.querySelectorAll('#calendar .date-cell:not(.day-label)').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectSlot(el){
+  if(el.classList.contains('booked'))return;
+  document.querySelectorAll('#booking-slots .time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+renderCalendar();
+
+// ============ BOOKING CALC ============
+function calcTotal(){
+  const h=parseInt(document.getElementById('book-hours')?.value||2);
+  const price=35000;
+  const base=price*h;
+  const fee=Math.round(base*0.05);
+  const total=base+fee;
+  const fmt=n=>n.toLocaleString('vi-VN')+'đ';
+  const sh=document.getElementById('summary-hours');
+  const sb=document.getElementById('summary-base');
+  const sf=document.getElementById('summary-fee');
+  const st=document.getElementById('summary-total');
+  if(sh) sh.textContent=h;
+  if(sb) sb.textContent=fmt(base);
+  if(sf) sf.textContent=fmt(fee);
+  if(st) st.textContent=fmt(total);
+}
+
+// ============ TIME SLOT DISPLAY ============
+document.querySelectorAll('#time-slots-display .time-slot:not(.booked)').forEach(el=>{
+  el.onclick=()=>{
+    document.querySelectorAll('#time-slots-display .time-slot').forEach(s=>s.classList.remove('selected'));
+    el.classList.add('selected');
+  };
+});
+
+// ============ TOAST ============
+function showToast(msg,type='success'){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<span class="toast-icon">${type==='success'?'✅':'❌'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(100%)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+</script>
+</body>
+</html>
